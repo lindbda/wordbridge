@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Comprehension Activities</title>
+<style>
+/* ===== ASD-FRIENDLY DESIGN SYSTEM ===== */
+:root {
+  --bg-main: #F5F0EB;
+  --bg-card: #FAF7F3;
+  --bg-warm-gray: #E8E4DF;
+  --text-primary: #2C2C2C;
+  --text-secondary: #5A5A5A;
+  --accent-blue: #6B9BD2;
+  --accent-green: #7BAE7F;
+  --accent-orange: #D4A06A;
+  --accent-purple: #9B8EC4;
+  --correct-green: #7BAE7F;
+  --hint-yellow: #E8D88E;
+  --border-light: #D5D0CB;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --radius: 12px;
+  --font: 'Segoe UI', Arial, Verdana, sans-serif;
+  --fs-body: 20px;
+  --fs-large: 26px;
+  --fs-heading: 32px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  color: var(--text-primary);
+  background: var(--bg-main);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ===== LAYOUT ===== */
+.app-header {
+  background: var(--bg-card);
+  border-bottom: 3px solid var(--accent-blue);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.app-title { font-size: var(--fs-large); font-weight: 700; color: var(--text-primary); }
+.header-buttons { display: flex; gap: 10px; }
+
+.screen { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
+.screen.active { display: block; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px;
+  font-size: var(--fs-body);
+  font-family: var(--font);
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  min-height: 52px;
+  min-width: 52px;
+  transition: background 0.15s, border-color 0.15s;
+  text-align: center;
+  line-height: 1.3;
+}
+.btn:hover, .btn:focus { background: var(--bg-warm-gray); border-color: var(--accent-blue); outline: 3px solid var(--accent-blue); outline-offset: 2px; }
+.btn:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 2px; }
+.btn-primary { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+.btn-primary:hover, .btn-primary:focus { background: #5A8AC1; }
+.btn-success { background: var(--correct-green); color: #fff; border-color: var(--correct-green); }
+.btn-small { padding: 10px 18px; font-size: 16px; min-height: 44px; }
+.btn-break { background: var(--bg-warm-gray); border-color: var(--accent-orange); }
+.btn-help { background: var(--bg-warm-gray); border-color: var(--accent-purple); }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg-card);
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+/* ===== PROGRESS BAR ===== */
+.progress-container { margin-bottom: 20px; }
+.progress-text { font-size: 18px; color: var(--text-secondary); margin-bottom: 8px; }
+.progress-bar { height: 16px; background: var(--bg-warm-gray); border-radius: 8px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent-blue); border-radius: 8px; transition: width 0.3s; }
+
+/* ===== FIRST-THEN BOARD ===== */
+.first-then {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--bg-warm-gray);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  font-size: 20px;
+}
+.first-then .label { font-weight: 700; color: var(--accent-blue); }
+.first-then .arrow { font-size: 24px; color: var(--text-secondary); }
+
+/* ===== ACTIVITY HUB ===== */
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+.hub-card {
+  background: var(--bg-card);
+  border: 3px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.hub-card:hover, .hub-card:focus { border-color: var(--accent-blue); box-shadow: 0 4px 16px rgba(107,155,210,0.2); outline: none; }
+.hub-card .icon { font-size: 48px; }
+.hub-card .name { font-size: var(--fs-large); font-weight: 700; }
+.hub-card .desc { font-size: 16px; color: var(--text-secondary); }
+
+/* ===== FEEDBACK ===== */
+.feedback {
+  padding: 16px 24px;
+  border-radius: var(--radius);
+  margin-top: 16px;
+  font-size: var(--fs-body);
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: #E8F5E9; border: 2px solid var(--correct-green); color: #2E7D32; }
+.feedback.incorrect { background: #FFF8E1; border: 2px solid var(--hint-yellow); color: #3D3D3D; }
+.feedback.complete { background: #E3F2FD; border: 2px solid var(--accent-blue); color: var(--text-primary); }
+
+/* ===== OPTION BUTTONS ===== */
+.options-grid {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin-top: 16px;
+}
+.option-btn {
+  padding: 16px 28px;
+  font-size: var(--fs-body);
+  font-family: var(--font);
+  border: 3px solid var(--border-light);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  min-height: 56px;
+  min-width: 56px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.option-btn:hover, .option-btn:focus { border-color: var(--accent-blue); background: #EDF4FB; outline: none; }
+.option-btn.selected { border-color: var(--accent-blue); background: #D6E6F5; }
+.option-btn.correct-reveal { border-color: var(--correct-green); background: #E8F5E9; }
+.option-btn.grayed { opacity: 0.4; pointer-events: none; }
+
+/* ===== DRAG AND DROP ===== */
+.drag-item {
+  padding: 12px 20px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-light);
+  border-radius: 8px;
+  cursor: grab;
+  display: inline-block;
+  margin: 6px;
+  font-size: var(--fs-body);
+  touch-action: none;
+  user-select: none;
+}
+.drag-item:active { cursor: grabbing; }
+.drag-item.placed { opacity: 0.4; pointer-events: none; }
+.drop-zone {
+  min-height: 56px;
+  min-width: 120px;
+  border: 3px dashed var(--border-light);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  margin: 4px;
+  transition: border-color 0.15s, background 0.15s;
+  vertical-align: middle;
+}
+.drop-zone.drag-over { border-color: var(--accent-blue); background: #EDF4FB; }
+.drop-zone.filled { border-style: solid; border-color: var(--accent-blue); background: #D6E6F5; }
+
+/* ===== STORY MAP ===== */
+.story-map-box {
+  background: var(--bg-card);
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.story-map-box .box-label {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--accent-blue);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== TEACHER PANEL ===== */
+.teacher-panel {
+  background: var(--bg-card);
+  border: 2px solid var(--accent-purple);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.teacher-panel h3 { color: var(--accent-purple); margin-bottom: 16px; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 16px; }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-family: var(--font);
+  border: 2px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--bg-main);
+}
+.form-group textarea { min-height: 80px; resize: vertical; }
+
+.item-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px;
+  background: var(--bg-main);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.item-row input, .item-row textarea { flex: 1; min-width: 120px; padding: 8px; font-size: 15px; border: 1px solid var(--border-light); border-radius: 6px; font-family: var(--font); }
+.item-row .btn-small { flex-shrink: 0; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 10px 20px;
+  font-size: 16px;
+  font-family: var(--font);
+  border: 2px solid var(--border-light);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: var(--bg-warm-gray);
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.tab-btn.active { background: var(--bg-card); color: var(--accent-purple); font-weight: 700; border-color: var(--accent-purple); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ===== COMPLETION ===== */
+.completion-screen {
+  text-align: center;
+  padding: 48px 24px;
+}
+.completion-screen .checkmarks { font-size: 48px; letter-spacing: 8px; margin-bottom: 16px; }
+.completion-screen .message { font-size: var(--fs-heading); font-weight: 700; margin-bottom: 12px; }
+.completion-screen .sub-message { font-size: var(--fs-body); color: var(--text-secondary); margin-bottom: 24px; }
+
+/* ===== VISUALIZING ===== */
+.vis-sentence {
+  font-size: var(--fs-large);
+  background: var(--bg-warm-gray);
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  text-align: center;
+  line-height: 1.6;
+}
+.vis-prompts .prompt-tag {
+  display: inline-block;
+  padding: 8px 16px;
+  margin: 4px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 2px solid var(--accent-purple);
+  font-size: 16px;
+  color: var(--accent-purple);
+  font-weight: 600;
+}
+
+/* ===== PRONOUN HIGHLIGHT ===== */
+.pronoun-highlight {
+  background: #FADBD8;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #C0392B;
+}
+.referent-highlight {
+  background: #D5F5E3;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #27AE60;
+}
+
+/* ===== HIGH CONTRAST MODE ===== */
+body.high-contrast {
+  --bg-main: #1a1a1a;
+  --bg-card: #2a2a2a;
+  --bg-warm-gray: #333;
+  --text-primary: #f0f0f0;
+  --text-secondary: #ccc;
+  --border-light: #666;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+body.high-contrast .option-btn:hover,
+body.high-contrast .option-btn:focus { background: #3a3a3a; }
+body.high-contrast .option-btn.selected { background: #2a3a4a; }
+body.high-contrast .feedback.correct { background: #1a3a1a; color: #90EE90; }
+body.high-contrast .feedback.incorrect { background: #3a3a1a; color: #eee; }
+
+/* ===== LARGE TEXT MODE ===== */
+body.large-text { --fs-body: 24px; --fs-large: 32px; --fs-heading: 40px; }
+body.large-text .option-btn, body.large-text .btn { font-size: 24px; padding: 18px 32px; }
+
+/* ===== TABLET-FIRST ===== */
+@media (max-width: 600px) {
+  .hub-grid { grid-template-columns: 1fr; }
+  .first-then { flex-direction: column; text-align: center; }
+  .app-header { flex-direction: column; gap: 10px; text-align: center; }
+  .header-buttons { flex-wrap: wrap; justify-content: center; }
+  .options-grid { flex-direction: column; }
+}
+
+/* ===== BREAK OVERLAY ===== */
+.break-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg-main);
+  z-index: 1000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.break-overlay.show { display: flex; }
+.break-overlay .break-text { font-size: var(--fs-heading); text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- BREAK OVERLAY -->
+<div class="break-overlay" id="breakOverlay">
+  <div class="break-text">Take a break.</div>
+  <div style="font-size:64px;">&#x1F33F;</div>
+  <div style="font-size:var(--fs-body);color:var(--text-secondary);">Press the button when you are ready to go back.</div>
+  <button class="btn btn-primary" onclick="hideBreak()" style="margin-top:16px;">I Am Ready to Go Back</button>
+</div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="app-title">Reading Activities</div>
+  <div class="header-buttons">
+    <button class="btn btn-small btn-break" onclick="showBreak()">Take a Break</button>
+    <button class="btn btn-small btn-help" onclick="toggleAccessibility()">Settings</button>
+    <button class="btn btn-small" onclick="showScreen('teacher')" id="teacherToggle">Teacher Panel</button>
+    <button class="btn btn-small" onclick="showScreen('hub')">Home</button>
+  </div>
+</header>
+
+<!-- ACCESSIBILITY POPOVER -->
+<div id="accessPanel" class="card" style="display:none;position:fixed;top:70px;right:20px;z-index:200;width:280px;">
+  <div style="font-weight:700;margin-bottom:12px;">Settings</div>
+  <div style="margin-bottom:12px;">
+    <label style="font-size:16px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+      <input type="checkbox" id="highContrastToggle" onchange="document.body.classList.toggle('high-contrast')"> High Contrast
+    </label>
+  </div>
+  <div style="margin-bottom:12px;">
+    <label style="font-size:16px;display:flex;align-items:center;gap:8px;cursor:pointer;">
+      <input type="checkbox" id="largeTextToggle" onchange="document.body.classList.toggle('large-text')"> Larger Text
+    </label>
+  </div>
+  <button class="btn btn-small" onclick="toggleAccessibility()">Close Settings</button>
+</div>
+
+<!-- ===== SCREEN: HUB ===== -->
+<div class="screen active" id="screen-hub">
+  <h2 style="font-size:var(--fs-heading);margin-bottom:8px;">Choose an Activity</h2>
+  <p style="color:var(--text-secondary);margin-bottom:8px;">Click an activity to start.</p>
+  <div class="hub-grid">
+    <div class="hub-card" tabindex="0" role="button" onclick="startActivity('vocab')" onkeydown="if(event.key==='Enter')startActivity('vocab')">
+      <div class="icon">&#x1F4D6;</div>
+      <div class="name">Vocabulary Match</div>
+      <div class="desc">Match words to their pictures.</div>
+    </div>
+    <div class="hub-card" tabindex="0" role="button" onclick="startActivity('cloze')" onkeydown="if(event.key==='Enter')startActivity('cloze')">
+      <div class="icon">&#x270D;&#xFE0F;</div>
+      <div class="name">Cloze Sentences</div>
+      <div class="desc">Fill in the blank with the right word.</div>
+    </div>
+    <div class="hub-card" tabindex="0" role="button" onclick="startActivity('pronoun')" onkeydown="if(event.key==='Enter')startActivity('pronoun')">
+      <div class="icon">&#x1F50D;</div>
+      <div class="name">Pronoun Detective</div>
+      <div class="desc">Find who the pronoun is about.</div>
+    </div>
+    <div class="hub-card" tabindex="0" role="button" onclick="startActivity('storymap')" onkeydown="if(event.key==='Enter')startActivity('storymap')">
+      <div class="icon">&#x1F5FA;&#xFE0F;</div>
+      <div class="name">Story Map</div>
+      <div class="desc">Find the characters, setting, and events.</div>
+    </div>
+    <div class="hub-card" tabindex="0" role="button" onclick="startActivity('visualize')" onkeydown="if(event.key==='Enter')startActivity('visualize')">
+      <div class="icon">&#x1F3A8;</div>
+      <div class="name">Visualizing Station</div>
+      <div class="desc">Picture what you read in your mind.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: VOCABULARY MATCH ===== -->
+<div class="screen" id="screen-vocab">
+  <div id="vocab-first-then" class="first-then">
+    <span class="label">First:</span> <span id="vocab-ft-first">Match words to pictures.</span>
+    <span class="arrow">&#x27A1;&#xFE0F;</span>
+    <span class="label">Then:</span> <span id="vocab-ft-then">You are done!</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-text" id="vocab-progress-text">Question 1 of 4</div>
+    <div class="progress-bar"><div class="progress-fill" id="vocab-progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="card" id="vocab-question-area"></div>
+  <div class="feedback" id="vocab-feedback"></div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-help" onclick="vocabHelp()">Help</button>
+    <button class="btn btn-break" onclick="showBreak()">Take a Break</button>
+    <button class="btn btn-primary" id="vocab-next-btn" style="display:none" onclick="vocabNext()">Next Question</button>
+  </div>
+  <div class="completion-screen" id="vocab-complete" style="display:none;">
+    <div class="checkmarks">&#x2705; &#x2705; &#x2705;</div>
+    <div class="message">You did it!</div>
+    <div class="sub-message">You matched all the words.</div>
+    <button class="btn btn-primary" onclick="showScreen('hub')">Go Back Home</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: CLOZE ===== -->
+<div class="screen" id="screen-cloze">
+  <div class="first-then">
+    <span class="label">First:</span> <span>Fill in the blanks.</span>
+    <span class="arrow">&#x27A1;&#xFE0F;</span>
+    <span class="label">Then:</span> <span>You are done!</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-text" id="cloze-progress-text">Sentence 1 of 4</div>
+    <div class="progress-bar"><div class="progress-fill" id="cloze-progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="card" id="cloze-question-area"></div>
+  <div class="feedback" id="cloze-feedback"></div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-help" onclick="clozeHelp()">Help</button>
+    <button class="btn btn-break" onclick="showBreak()">Take a Break</button>
+    <button class="btn btn-primary" id="cloze-next-btn" style="display:none" onclick="clozeNext()">Next Sentence</button>
+  </div>
+  <div class="completion-screen" id="cloze-complete" style="display:none;">
+    <div class="checkmarks">&#x2705; &#x2705; &#x2705;</div>
+    <div class="message">You did it!</div>
+    <div class="sub-message">You filled in all the blanks.</div>
+    <button class="btn btn-primary" onclick="showScreen('hub')">Go Back Home</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: PRONOUN ===== -->
+<div class="screen" id="screen-pronoun">
+  <div class="first-then">
+    <span class="label">First:</span> <span>Find who each pronoun means.</span>
+    <span class="arrow">&#x27A1;&#xFE0F;</span>
+    <span class="label">Then:</span> <span>You are done!</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-text" id="pronoun-progress-text">Question 1 of 4</div>
+    <div class="progress-bar"><div class="progress-fill" id="pronoun-progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="card" id="pronoun-question-area"></div>
+  <div class="feedback" id="pronoun-feedback"></div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-help" onclick="pronounHelp()">Help</button>
+    <button class="btn btn-break" onclick="showBreak()">Take a Break</button>
+    <button class="btn btn-primary" id="pronoun-next-btn" style="display:none" onclick="pronounNext()">Next Question</button>
+  </div>
+  <div class="completion-screen" id="pronoun-complete" style="display:none;">
+    <div class="checkmarks">&#x2705; &#x2705; &#x2705;</div>
+    <div class="message">You did it!</div>
+    <div class="sub-message">You found all the pronoun matches.</div>
+    <button class="btn btn-primary" onclick="showScreen('hub')">Go Back Home</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: STORY MAP ===== -->
+<div class="screen" id="screen-storymap">
+  <div class="first-then">
+    <span class="label">First:</span> <span>Read the story. Fill in the map.</span>
+    <span class="arrow">&#x27A1;&#xFE0F;</span>
+    <span class="label">Then:</span> <span>You are done!</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-text" id="storymap-progress-text">Box 1 of 6</div>
+    <div class="progress-bar"><div class="progress-fill" id="storymap-progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="card" id="storymap-story-text" style="margin-bottom:16px;"></div>
+  <div id="storymap-question-area"></div>
+  <div class="feedback" id="storymap-feedback"></div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-help" onclick="storymapHelp()">Help</button>
+    <button class="btn btn-break" onclick="showBreak()">Take a Break</button>
+    <button class="btn btn-primary" id="storymap-next-btn" style="display:none" onclick="storymapNext()">Next Box</button>
+  </div>
+  <div class="completion-screen" id="storymap-complete" style="display:none;">
+    <div class="checkmarks">&#x2705; &#x2705; &#x2705;</div>
+    <div class="message">You did it!</div>
+    <div class="sub-message">You filled in the whole story map.</div>
+    <div id="storymap-summary" class="card" style="text-align:left;margin:16px auto;max-width:600px;"></div>
+    <button class="btn btn-primary" onclick="showScreen('hub')">Go Back Home</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: VISUALIZE ===== -->
+<div class="screen" id="screen-visualize">
+  <div class="first-then">
+    <span class="label">First:</span> <span>Read and picture it in your mind.</span>
+    <span class="arrow">&#x27A1;&#xFE0F;</span>
+    <span class="label">Then:</span> <span>You are done!</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-text" id="vis-progress-text">Sentence 1 of 3</div>
+    <div class="progress-bar"><div class="progress-fill" id="vis-progress-fill" style="width:0%"></div></div>
+  </div>
+  <div id="vis-question-area"></div>
+  <div class="feedback" id="vis-feedback"></div>
+  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn btn-help" onclick="visHelp()">Help</button>
+    <button class="btn btn-break" onclick="showBreak()">Take a Break</button>
+    <button class="btn btn-primary" id="vis-next-btn" style="display:none" onclick="visNext()">Next Sentence</button>
+  </div>
+  <div class="completion-screen" id="vis-complete" style="display:none;">
+    <div class="checkmarks">&#x2705; &#x2705; &#x2705;</div>
+    <div class="message">You did it!</div>
+    <div class="sub-message">You visualized all the sentences.</div>
+    <button class="btn btn-primary" onclick="showScreen('hub')">Go Back Home</button>
+  </div>
+</div>
+
+<!-- ===== SCREEN: TEACHER PANEL ===== -->
+<div class="screen" id="screen-teacher">
+  <h2 style="font-size:var(--fs-heading);margin-bottom:8px;color:var(--accent-purple);">Teacher Panel</h2>
+  <p style="color:var(--text-secondary);margin-bottom:20px;">Add or edit content for each activity. Changes take effect immediately.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTeacherTab('t-vocab')" role="tab">Vocabulary</button>
+    <button class="tab-btn" onclick="switchTeacherTab('t-cloze')" role="tab">Cloze</button>
+    <button class="tab-btn" onclick="switchTeacherTab('t-pronoun')" role="tab">Pronoun</button>
+    <button class="tab-btn" onclick="switchTeacherTab('t-storymap')" role="tab">Story Map</button>
+    <button class="tab-btn" onclick="switchTeacherTab('t-visualize')" role="tab">Visualize</button>
+  </div>
+
+  <!-- VOCAB TAB -->
+  <div class="tab-content active" id="t-vocab">
+    <div class="teacher-panel">
+      <h3>Vocabulary Match Items</h3>
+      <p style="font-size:15px;color:var(--text-secondary);margin-bottom:16px;">Each item needs a word, its definition, and an image URL (or leave blank for a placeholder).</p>
+      <div id="vocab-items-editor"></div>
+      <button class="btn btn-small" onclick="addVocabItem()" style="margin-top:12px;">Add Word</button>
+      <button class="btn btn-small btn-primary" onclick="saveVocabItems()" style="margin-top:12px;">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- CLOZE TAB -->
+  <div class="tab-content" id="t-cloze">
+    <div class="teacher-panel">
+      <h3>Cloze Sentence Items</h3>
+      <p style="font-size:15px;color:var(--text-secondary);margin-bottom:16px;">Write a sentence with one blank. Use ___ for the blank. Provide the correct answer and 2-3 distractor words (comma-separated).</p>
+      <div id="cloze-items-editor"></div>
+      <button class="btn btn-small" onclick="addClozeItem()" style="margin-top:12px;">Add Sentence</button>
+      <button class="btn btn-small btn-primary" onclick="saveClozeItems()" style="margin-top:12px;">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- PRONOUN TAB -->
+  <div class="tab-content" id="t-pronoun">
+    <div class="teacher-panel">
+      <h3>Pronoun Detective Items</h3>
+      <p style="font-size:15px;color:var(--text-secondary);margin-bottom:16px;">Provide a short passage, the pronoun to highlight, the correct referent, and 1-2 distractor referents (comma-separated).</p>
+      <div id="pronoun-items-editor"></div>
+      <button class="btn btn-small" onclick="addPronounItem()" style="margin-top:12px;">Add Item</button>
+      <button class="btn btn-small btn-primary" onclick="savePronounItems()" style="margin-top:12px;">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- STORY MAP TAB -->
+  <div class="tab-content" id="t-storymap">
+    <div class="teacher-panel">
+      <h3>Story Map Content</h3>
+      <p style="font-size:15px;color:var(--text-secondary);margin-bottom:16px;">Enter the story text and the correct answers for each story map box. Add distractor options (comma-separated) for each box.</p>
+      <div class="form-group">
+        <label>Story Text</label>
+        <textarea id="sm-story-text" rows="5"></textarea>
+      </div>
+      <div class="form-group">
+        <label>WHO (Characters) — correct answer</label>
+        <input type="text" id="sm-who">
+      </div>
+      <div class="form-group">
+        <label>WHO — distractors (comma-separated)</label>
+        <input type="text" id="sm-who-dist">
+      </div>
+      <div class="form-group">
+        <label>WHERE (Setting) — correct answer</label>
+        <input type="text" id="sm-where">
+      </div>
+      <div class="form-group">
+        <label>WHERE — distractors</label>
+        <input type="text" id="sm-where-dist">
+      </div>
+      <div class="form-group">
+        <label>PROBLEM — correct answer</label>
+        <input type="text" id="sm-problem">
+      </div>
+      <div class="form-group">
+        <label>PROBLEM — distractors</label>
+        <input type="text" id="sm-problem-dist">
+      </div>
+      <div class="form-group">
+        <label>FIRST (Event 1) — correct answer</label>
+        <input type="text" id="sm-first">
+      </div>
+      <div class="form-group">
+        <label>FIRST — distractors</label>
+        <input type="text" id="sm-first-dist">
+      </div>
+      <div class="form-group">
+        <label>THEN (Event 2) — correct answer</label>
+        <input type="text" id="sm-then">
+      </div>
+      <div class="form-group">
+        <label>THEN — distractors</label>
+        <input type="text" id="sm-then-dist">
+      </div>
+      <div class="form-group">
+        <label>SOLUTION — correct answer</label>
+        <input type="text" id="sm-solution">
+      </div>
+      <div class="form-group">
+        <label>SOLUTION — distractors</label>
+        <input type="text" id="sm-solution-dist">
+      </div>
+      <button class="btn btn-small btn-primary" onclick="saveStorymapData()" style="margin-top:12px;">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- VISUALIZE TAB -->
+  <div class="tab-content" id="t-visualize">
+    <div class="teacher-panel">
+      <h3>Visualizing Station Items</h3>
+      <p style="font-size:15px;color:var(--text-secondary);margin-bottom:16px;">Provide a sentence, a question about what the student pictures, the correct image description, and distractor descriptions (comma-separated).</p>
+      <div id="vis-items-editor"></div>
+      <button class="btn btn-small" onclick="addVisItem()" style="margin-top:12px;">Add Sentence</button>
+      <button class="btn btn-small btn-primary" onclick="saveVisItems()" style="margin-top:12px;">Save Changes</button>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;padding:16px;background:var(--bg-warm-gray);border-radius:var(--radius);font-size:15px;color:var(--text-secondary);">
+    <strong>Saving:</strong> Content is stored in your browser. To share with another device, use the Export/Import buttons below.
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-small" onclick="exportData()">Export All Data</button>
+      <button class="btn btn-small" onclick="document.getElementById('importFile').click()">Import Data</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA STORE =====
+// All content is held in memory and persisted via export/import JSON.
+
+let appData = {
+  vocab: [
+    { word: "Enormous", definition: "Very, very big", imageUrl: "", distractors: ["Very small", "Very fast"] },
+    { word: "Tiny", definition: "Very, very small", imageUrl: "", distractors: ["Very big", "Very loud"] },
+    { word: "Joyful", definition: "Feeling very happy", imageUrl: "", distractors: ["Feeling sad", "Feeling tired"] },
+    { word: "Furious", definition: "Feeling very angry", imageUrl: "", distractors: ["Feeling happy", "Feeling sleepy"] }
+  ],
+  cloze: [
+    { sentence: "The elephant was ___ because it was the biggest animal at the zoo.", answer: "enormous", distractors: ["tiny", "fast"], hint: "Think about size. The elephant is the biggest." },
+    { sentence: "The mouse was so ___ that it could fit in a cup.", answer: "tiny", distractors: ["enormous", "loud"], hint: "Think about size. The mouse fits in a cup." },
+    { sentence: "Maria felt ___ when she got a new puppy.", answer: "joyful", distractors: ["furious", "tiny"], hint: "Getting a puppy is a good thing. How would she feel?" },
+    { sentence: "Sam was ___ when someone broke his toy.", answer: "furious", distractors: ["joyful", "enormous"], hint: "His toy was broken. That is not a happy feeling." }
+  ],
+  pronoun: [
+    { passage: "Maria went to the store. She bought some milk.", pronoun: "She", correctReferent: "Maria", distractors: ["the store", "the milk"] },
+    { passage: "The dogs were playing outside. They were very happy.", pronoun: "They", correctReferent: "The dogs", distractors: ["outside", "the park"] },
+    { passage: "Ben gave a book to Lily. She said thank you.", pronoun: "She", correctReferent: "Lily", distractors: ["Ben", "the book"] },
+    { passage: "Dad made pancakes. They tasted delicious.", pronoun: "They", correctReferent: "The pancakes", distractors: ["Dad", "the kitchen"] }
+  ],
+  storymap: {
+    storyText: "Sam had a dog named Buddy. They lived near a big park. One day, Buddy ran away from the park. Sam looked everywhere. Sam was worried. Then Sam heard barking behind the slide. Sam found Buddy there. Sam put Buddy on a leash. They walked home together.",
+    who: "Sam and Buddy", whoDist: ["The park", "The slide"],
+    where: "Near a big park", whereDist: ["At school", "In a store"],
+    problem: "Buddy ran away", problemDist: ["Sam was hungry", "It was raining"],
+    first: "Sam looked everywhere for Buddy", firstDist: ["Sam went to school", "Buddy ate food"],
+    then: "Sam heard barking behind the slide", thenDist: ["Sam went home", "Buddy found a toy"],
+    solution: "Sam found Buddy and put him on a leash", solutionDist: ["Buddy found another dog", "Sam called the police"]
+  },
+  visualize: [
+    { sentence: "A big red barn sits on a green hill.", question: "What do you picture?", correct: "A large red building on a grassy hill", distractors: ["A small blue house by a lake", "A yellow bus on a road"], prompts: ["What color?", "How big?", "Where is it?"] },
+    { sentence: "A little gray cat sleeps on a soft pillow.", question: "What do you picture?", correct: "A small gray cat resting on a pillow", distractors: ["A big brown dog running outside", "A white bird flying in the sky"], prompts: ["What color?", "How big?", "What is it doing?"] },
+    { sentence: "Two children splash in puddles after the rain.", question: "What do you picture?", correct: "Two kids jumping in rain puddles", distractors: ["One child reading a book inside", "A dog digging in the sand"], prompts: ["How many?", "Where?", "What are they doing?"] }
+  ]
+};
+
+// ===== UTILITY =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'teacher') populateTeacherPanel();
+}
+
+function showBreak() { document.getElementById('breakOverlay').classList.add('show'); }
+function hideBreak() { document.getElementById('breakOverlay').classList.remove('show'); }
+
+function toggleAccessibility() {
+  const p = document.getElementById('accessPanel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ===== ACTIVITY LAUNCHER =====
+function startActivity(type) {
+  showScreen(type);
+  switch(type) {
+    case 'vocab': vocabInit(); break;
+    case 'cloze': clozeInit(); break;
+    case 'pronoun': pronounInit(); break;
+    case 'storymap': storymapInit(); break;
+    case 'visualize': visInit(); break;
+  }
+}
+
+// ========================================================
+// VOCABULARY MATCH
+// ========================================================
+let vocabState = {};
+
+function vocabInit() {
+  vocabState = { idx: 0, attempts: 0 };
+  document.getElementById('vocab-complete').style.display = 'none';
+  document.getElementById('vocab-question-area').style.display = 'block';
+  document.getElementById('vocab-next-btn').style.display = 'none';
+  document.querySelector('#screen-vocab .progress-container').style.display = 'block';
+  document.querySelector('#screen-vocab .first-then').style.display = 'flex';
+  vocabRender();
+}
+
+function vocabRender() {
+  const items = appData.vocab;
+  if (!items.length) { document.getElementById('vocab-question-area').innerHTML = '<p>No vocabulary items yet. Add some in the Teacher Panel.</p>'; return; }
+  const item = items[vocabState.idx];
+  const total = items.length;
+  document.getElementById('vocab-progress-text').textContent = `Question ${vocabState.idx + 1} of ${total}`;
+  document.getElementById('vocab-progress-fill').style.width = ((vocabState.idx) / total * 100) + '%';
+  document.getElementById('vocab-feedback').className = 'feedback';
+  document.getElementById('vocab-feedback').style.display = 'none';
+  document.getElementById('vocab-next-btn').style.display = 'none';
+  vocabState.attempts = 0;
+
+  const allOptions = shuffle([item.definition, ...item.distractors]);
+  let imgHtml = '';
+  if (item.imageUrl) {
+    imgHtml = `<img src="${escHtml(item.imageUrl)}" alt="Picture for ${escHtml(item.word)}" style="max-width:280px;max-height:200px;border-radius:8px;margin-bottom:16px;display:block;">`;
+  }
+
+  let exampleHtml = '';
+  if (vocabState.idx === 0) {
+    exampleHtml = `<div style="background:var(--bg-warm-gray);border:2px solid var(--border-light);border-radius:var(--radius);padding:16px;margin-bottom:20px;">
+      <p style="font-weight:700;font-size:16px;margin-bottom:6px;">EXAMPLE:</p>
+      <p style="font-size:18px;">The word <strong>"Happy"</strong> means <em>"Feeling good inside."</em> Click the correct meaning for each word below.</p>
+    </div>`;
+  }
+
+  document.getElementById('vocab-question-area').innerHTML = `
+    ${exampleHtml}
+    ${imgHtml}
+    <p style="font-size:var(--fs-large);font-weight:700;margin-bottom:8px;">${escHtml(item.word)}</p>
+    <p style="color:var(--text-secondary);margin-bottom:16px;">Click the correct meaning.</p>
+    <div class="options-grid" id="vocab-options">
+      ${allOptions.map((opt, i) =>
+        `<button class="option-btn" id="vopt-${i}" onclick="vocabSelect(${i},'${escHtml(opt).replace(/'/g, "\\'")}')">${escHtml(opt)}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+function vocabSelect(i, selected) {
+  const item = appData.vocab[vocabState.idx];
+  const fb = document.getElementById('vocab-feedback');
+  if (selected === item.definition) {
+    fb.className = 'feedback correct show';
+    fb.textContent = `\u2713 Correct! "${item.word}" means "${item.definition}."`;
+    document.getElementById('vopt-' + i).classList.add('correct-reveal');
+    document.querySelectorAll('#vocab-options .option-btn').forEach(b => b.disabled = true);
+    document.getElementById('vocab-next-btn').style.display = 'inline-flex';
+    document.getElementById('vocab-progress-fill').style.width = ((vocabState.idx + 1) / appData.vocab.length * 100) + '%';
+  } else {
+    vocabState.attempts++;
+    fb.className = 'feedback incorrect show';
+    fb.textContent = 'Try again. Look at the word and think about what it means.';
+    document.getElementById('vopt-' + i).classList.add('grayed');
+    if (vocabState.attempts >= 2) {
+      // Gray out all wrong, highlight correct
+      document.querySelectorAll('#vocab-options .option-btn').forEach(b => {
+        if (b.textContent !== item.definition) b.classList.add('grayed');
+        else b.classList.add('correct-reveal');
+      });
+      fb.textContent = `The answer is highlighted. "${item.word}" means "${item.definition}."`;
+      document.querySelectorAll('#vocab-options .option-btn').forEach(b => b.disabled = true);
+      document.getElementById('vocab-next-btn').style.display = 'inline-flex';
+      document.getElementById('vocab-progress-fill').style.width = ((vocabState.idx + 1) / appData.vocab.length * 100) + '%';
+    }
+  }
+}
+
+function vocabNext() {
+  vocabState.idx++;
+  if (vocabState.idx >= appData.vocab.length) {
+    document.getElementById('vocab-question-area').style.display = 'none';
+    document.getElementById('vocab-feedback').style.display = 'none';
+    document.getElementById('vocab-next-btn').style.display = 'none';
+    document.querySelector('#screen-vocab .progress-container').style.display = 'none';
+    document.querySelector('#screen-vocab .first-then').style.display = 'none';
+    document.getElementById('vocab-complete').style.display = 'block';
+  } else {
+    vocabRender();
+  }
+}
+
+function vocabHelp() {
+  const item = appData.vocab[vocabState.idx];
+  if (!item) return;
+  const fb = document.getElementById('vocab-feedback');
+  fb.className = 'feedback incorrect show';
+  fb.textContent = `Hint: Think about the word "${item.word}." What does it describe?`;
+}
+
+// ========================================================
+// CLOZE SENTENCES
+// ========================================================
+let clozeState = {};
+
+function clozeInit() {
+  clozeState = { idx: 0, attempts: 0 };
+  document.getElementById('cloze-complete').style.display = 'none';
+  document.getElementById('cloze-question-area').style.display = 'block';
+  document.getElementById('cloze-next-btn').style.display = 'none';
+  document.querySelector('#screen-cloze .progress-container').style.display = 'block';
+  document.querySelector('#screen-cloze .first-then').style.display = 'flex';
+  clozeRender();
+}
+
+function clozeRender() {
+  const items = appData.cloze;
+  if (!items.length) { document.getElementById('cloze-question-area').innerHTML = '<p>No cloze items yet. Add some in the Teacher Panel.</p>'; return; }
+  const item = items[clozeState.idx];
+  const total = items.length;
+  document.getElementById('cloze-progress-text').textContent = `Sentence ${clozeState.idx + 1} of ${total}`;
+  document.getElementById('cloze-progress-fill').style.width = ((clozeState.idx) / total * 100) + '%';
+  document.getElementById('cloze-feedback').className = 'feedback';
+  document.getElementById('cloze-feedback').style.display = 'none';
+  document.getElementById('cloze-next-btn').style.display = 'none';
+  clozeState.attempts = 0;
+
+  const sentenceHtml = item.sentence.replace('___', '<span style="border-bottom:3px solid var(--accent-blue);padding:2px 24px;font-weight:700;" id="cloze-blank">___</span>');
+  const allOptions = shuffle([item.answer, ...item.distractors]);
+
+  let exampleHtml = '';
+  if (clozeState.idx === 0) {
+    exampleHtml = `<div style="background:var(--bg-warm-gray);border:2px solid var(--border-light);border-radius:var(--radius);padding:16px;margin-bottom:20px;">
+      <p style="font-weight:700;font-size:16px;margin-bottom:6px;">EXAMPLE:</p>
+      <p style="font-size:18px;">The cat was <strong style="border-bottom:3px solid var(--correct-green);padding:2px 4px;">happy</strong> to see me.</p>
+      <p style="font-size:16px;color:var(--text-secondary);margin-top:4px;">The word "happy" fits in the blank. Click the right word below.</p>
+    </div>`;
+  }
+
+  document.getElementById('cloze-question-area').innerHTML = `
+    ${exampleHtml}
+    <p style="margin-bottom:8px;color:var(--text-secondary);font-size:16px;">Read the sentence. Click the word that fits in the blank.</p>
+    <p style="font-size:var(--fs-large);margin-bottom:20px;line-height:1.6;">${sentenceHtml}</p>
+    <p style="font-weight:700;margin-bottom:8px;">Word Bank:</p>
+    <div class="options-grid" id="cloze-options">
+      ${allOptions.map((opt, i) =>
+        `<button class="option-btn" id="copt-${i}" onclick="clozeSelect(${i},'${escHtml(opt).replace(/'/g, "\\'")}')">${escHtml(opt)}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+function clozeSelect(i, selected) {
+  const item = appData.cloze[clozeState.idx];
+  const fb = document.getElementById('cloze-feedback');
+  const blank = document.getElementById('cloze-blank');
+  if (selected === item.answer) {
+    fb.className = 'feedback correct show';
+    fb.textContent = `\u2713 Correct! The word is "${item.answer}."`;
+    blank.textContent = item.answer;
+    blank.style.background = '#D5F5E3';
+    document.querySelectorAll('#cloze-options .option-btn').forEach(b => b.disabled = true);
+    document.getElementById('copt-' + i).classList.add('correct-reveal');
+    document.getElementById('cloze-next-btn').style.display = 'inline-flex';
+    document.getElementById('cloze-progress-fill').style.width = ((clozeState.idx + 1) / appData.cloze.length * 100) + '%';
+  } else {
+    clozeState.attempts++;
+    fb.className = 'feedback incorrect show';
+    fb.textContent = item.hint || 'Not quite. Read the sentence again.';
+    document.getElementById('copt-' + i).classList.add('grayed');
+    if (clozeState.attempts >= 2) {
+      document.querySelectorAll('#cloze-options .option-btn').forEach(b => {
+        if (b.textContent !== item.answer) b.classList.add('grayed');
+        else b.classList.add('correct-reveal');
+      });
+      blank.textContent = item.answer;
+      blank.style.background = '#D5F5E3';
+      fb.textContent = `The answer is "${item.answer}."`;
+      document.querySelectorAll('#cloze-options .option-btn').forEach(b => b.disabled = true);
+      document.getElementById('cloze-next-btn').style.display = 'inline-flex';
+      document.getElementById('cloze-progress-fill').style.width = ((clozeState.idx + 1) / appData.cloze.length * 100) + '%';
+    }
+  }
+}
+
+function clozeNext() {
+  clozeState.idx++;
+  if (clozeState.idx >= appData.cloze.length) {
+    document.getElementById('cloze-question-area').style.display = 'none';
+    document.getElementById('cloze-feedback').style.display = 'none';
+    document.getElementById('cloze-next-btn').style.display = 'none';
+    document.querySelector('#screen-cloze .progress-container').style.display = 'none';
+    document.querySelector('#screen-cloze .first-then').style.display = 'none';
+    document.getElementById('cloze-complete').style.display = 'block';
+  } else {
+    clozeRender();
+  }
+}
+
+function clozeHelp() {
+  const item = appData.cloze[clozeState.idx];
+  if (!item) return;
+  const fb = document.getElementById('cloze-feedback');
+  fb.className = 'feedback incorrect show';
+  fb.textContent = item.hint || 'Read the sentence again. Look at the word bank.';
+}
+
+// ========================================================
+// PRONOUN DETECTIVE
+// ========================================================
+let pronounState = {};
+
+function pronounInit() {
+  pronounState = { idx: 0, attempts: 0 };
+  document.getElementById('pronoun-complete').style.display = 'none';
+  document.getElementById('pronoun-question-area').style.display = 'block';
+  document.getElementById('pronoun-next-btn').style.display = 'none';
+  document.querySelector('#screen-pronoun .progress-container').style.display = 'block';
+  document.querySelector('#screen-pronoun .first-then').style.display = 'flex';
+  pronounRender();
+}
+
+function pronounRender() {
+  const items = appData.pronoun;
+  if (!items.length) { document.getElementById('pronoun-question-area').innerHTML = '<p>No pronoun items yet. Add some in the Teacher Panel.</p>'; return; }
+  const item = items[pronounState.idx];
+  const total = items.length;
+  document.getElementById('pronoun-progress-text').textContent = `Question ${pronounState.idx + 1} of ${total}`;
+  document.getElementById('pronoun-progress-fill').style.width = ((pronounState.idx) / total * 100) + '%';
+  document.getElementById('pronoun-feedback').className = 'feedback';
+  document.getElementById('pronoun-feedback').style.display = 'none';
+  document.getElementById('pronoun-next-btn').style.display = 'none';
+  pronounState.attempts = 0;
+
+  const passageHtml = item.passage.replace(new RegExp(`\\b${item.pronoun}\\b`), `<span class="pronoun-highlight">${escHtml(item.pronoun)}</span>`);
+  const allOptions = shuffle([item.correctReferent, ...item.distractors]);
+
+  let exampleHtml = '';
+  if (pronounState.idx === 0) {
+    exampleHtml = `<div style="background:var(--bg-warm-gray);border:2px solid var(--border-light);border-radius:var(--radius);padding:16px;margin-bottom:20px;">
+      <p style="font-weight:700;font-size:16px;margin-bottom:6px;">EXAMPLE:</p>
+      <p style="font-size:18px;">Tom has a cat. <span class="pronoun-highlight">He</span> feeds the cat every day.</p>
+      <p style="font-size:18px;">Who is <span class="pronoun-highlight">He</span>? <span class="referent-highlight">Tom</span></p>
+    </div>`;
+  }
+
+  document.getElementById('pronoun-question-area').innerHTML = `
+    ${exampleHtml}
+    <p style="font-size:var(--fs-large);line-height:1.6;margin-bottom:20px;">${passageHtml}</p>
+    <p style="font-weight:700;font-size:var(--fs-body);margin-bottom:12px;">Who is <span class="pronoun-highlight">${escHtml(item.pronoun)}</span>?</p>
+    <div class="options-grid" id="pronoun-options">
+      ${allOptions.map((opt, i) =>
+        `<button class="option-btn" id="popt-${i}" onclick="pronounSelect(${i},'${escHtml(opt).replace(/'/g, "\\'")}')">${escHtml(opt)}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+function pronounSelect(i, selected) {
+  const item = appData.pronoun[pronounState.idx];
+  const fb = document.getElementById('pronoun-feedback');
+  if (selected === item.correctReferent) {
+    fb.className = 'feedback correct show';
+    fb.innerHTML = `\u2713 Yes! <span class="pronoun-highlight">${escHtml(item.pronoun)}</span> means <span class="referent-highlight">${escHtml(item.correctReferent)}</span>.`;
+    document.getElementById('popt-' + i).classList.add('correct-reveal');
+    document.querySelectorAll('#pronoun-options .option-btn').forEach(b => b.disabled = true);
+    document.getElementById('pronoun-next-btn').style.display = 'inline-flex';
+    document.getElementById('pronoun-progress-fill').style.width = ((pronounState.idx + 1) / appData.pronoun.length * 100) + '%';
+  } else {
+    pronounState.attempts++;
+    fb.className = 'feedback incorrect show';
+    fb.textContent = `Read the sentence before "${item.pronoun}" again.`;
+    document.getElementById('popt-' + i).classList.add('grayed');
+    if (pronounState.attempts >= 2) {
+      document.querySelectorAll('#pronoun-options .option-btn').forEach(b => {
+        if (b.textContent !== item.correctReferent) b.classList.add('grayed');
+        else b.classList.add('correct-reveal');
+      });
+      fb.innerHTML = `<span class="pronoun-highlight">${escHtml(item.pronoun)}</span> means <span class="referent-highlight">${escHtml(item.correctReferent)}</span>.`;
+      document.querySelectorAll('#pronoun-options .option-btn').forEach(b => b.disabled = true);
+      document.getElementById('pronoun-next-btn').style.display = 'inline-flex';
+      document.getElementById('pronoun-progress-fill').style.width = ((pronounState.idx + 1) / appData.pronoun.length * 100) + '%';
+    }
+  }
+}
+
+function pronounNext() {
+  pronounState.idx++;
+  if (pronounState.idx >= appData.pronoun.length) {
+    document.getElementById('pronoun-question-area').style.display = 'none';
+    document.getElementById('pronoun-feedback').style.display = 'none';
+    document.getElementById('pronoun-next-btn').style.display = 'none';
+    document.querySelector('#screen-pronoun .progress-container').style.display = 'none';
+    document.querySelector('#screen-pronoun .first-then').style.display = 'none';
+    document.getElementById('pronoun-complete').style.display = 'block';
+  } else {
+    pronounRender();
+  }
+}
+
+function pronounHelp() {
+  const item = appData.pronoun[pronounState.idx];
+  if (!item) return;
+  const fb = document.getElementById('pronoun-feedback');
+  fb.className = 'feedback incorrect show';
+  fb.textContent = `Hint: Read the sentence right before "${item.pronoun}." Who is it talking about?`;
+}
+
+// ========================================================
+// STORY MAP
+// ========================================================
+let smState = {};
+const smFields = ['who', 'where', 'problem', 'first', 'then', 'solution'];
+const smLabels = {
+  who: { icon: '\uD83D\uDC64', label: 'WHO (Characters)' },
+  where: { icon: '\uD83C\uDFE0', label: 'WHERE (Setting)' },
+  problem: { icon: '\u2753', label: 'PROBLEM' },
+  first: { icon: '1\uFE0F\u20E3', label: 'FIRST' },
+  then: { icon: '2\uFE0F\u20E3', label: 'THEN' },
+  solution: { icon: '\u2705', label: 'SOLUTION' }
+};
+
+function storymapInit() {
+  smState = { idx: 0, attempts: 0, answers: {} };
+  document.getElementById('storymap-complete').style.display = 'none';
+  document.getElementById('storymap-question-area').style.display = 'block';
+  document.getElementById('storymap-story-text').style.display = 'block';
+  document.getElementById('storymap-next-btn').style.display = 'none';
+  document.querySelector('#screen-storymap .progress-container').style.display = 'block';
+  document.querySelector('#screen-storymap .first-then').style.display = 'flex';
+
+  const sd = appData.storymap;
+  document.getElementById('storymap-story-text').innerHTML = `
+    <p style="font-weight:700;margin-bottom:8px;">Read the story:</p>
+    <p style="font-size:var(--fs-large);line-height:1.7;">${escHtml(sd.storyText)}</p>
+  `;
+  storymapRender();
+}
+
+function storymapRender() {
+  const sd = appData.storymap;
+  const field = smFields[smState.idx];
+  const total = smFields.length;
+  document.getElementById('storymap-progress-text').textContent = `Box ${smState.idx + 1} of ${total}`;
+  document.getElementById('storymap-progress-fill').style.width = ((smState.idx) / total * 100) + '%';
+  document.getElementById('storymap-feedback').className = 'feedback';
+  document.getElementById('storymap-feedback').style.display = 'none';
+  document.getElementById('storymap-next-btn').style.display = 'none';
+  smState.attempts = 0;
+
+  const correct = sd[field];
+  const distKey = field + 'Dist';
+  const distractors = sd[distKey] || [];
+  const allOptions = shuffle([correct, ...distractors]);
+  const info = smLabels[field];
+
+  let exampleHtml = '';
+  if (smState.idx === 0) {
+    exampleHtml = `<div style="background:var(--bg-warm-gray);border:2px solid var(--border-light);border-radius:var(--radius);padding:16px;margin-bottom:20px;">
+      <p style="font-weight:700;font-size:16px;margin-bottom:6px;">EXAMPLE:</p>
+      <p style="font-size:18px;">Read the story above. Then pick the right answer for each box. The first box asks: <strong>WHO</strong> is in the story?</p>
+    </div>`;
+  }
+
+  document.getElementById('storymap-question-area').innerHTML = `
+    ${exampleHtml}
+    <div class="story-map-box">
+      <div class="box-label">${info.icon} ${info.label}</div>
+      <p style="margin-bottom:12px;">Click the correct answer for <strong>${info.label}</strong>.</p>
+      <div class="options-grid" id="sm-options">
+        ${allOptions.map((opt, i) =>
+          `<button class="option-btn" id="smopt-${i}" onclick="storymapSelect(${i},'${escHtml(opt).replace(/'/g, "\\'")}')">${escHtml(opt)}</button>`
+        ).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function storymapSelect(i, selected) {
+  const sd = appData.storymap;
+  const field = smFields[smState.idx];
+  const correct = sd[field];
+  const fb = document.getElementById('storymap-feedback');
+
+  if (selected === correct) {
+    fb.className = 'feedback correct show';
+    fb.textContent = `\u2713 Correct! ${smLabels[field].label}: ${correct}`;
+    smState.answers[field] = correct;
+    document.getElementById('smopt-' + i).classList.add('correct-reveal');
+    document.querySelectorAll('#sm-options .option-btn').forEach(b => b.disabled = true);
+    document.getElementById('storymap-next-btn').style.display = 'inline-flex';
+    document.getElementById('storymap-progress-fill').style.width = ((smState.idx + 1) / smFields.length * 100) + '%';
+  } else {
+    smState.attempts++;
+    fb.className = 'feedback incorrect show';
+    fb.textContent = `This goes in a different box. Hint: this answer tells us ${smLabels[field].label}.`;
+    document.getElementById('smopt-' + i).classList.add('grayed');
+    if (smState.attempts >= 2) {
+      document.querySelectorAll('#sm-options .option-btn').forEach(b => {
+        if (b.textContent !== correct) b.classList.add('grayed');
+        else b.classList.add('correct-reveal');
+      });
+      fb.textContent = `The answer for ${smLabels[field].label} is: "${correct}."`;
+      smState.answers[field] = correct;
+      document.querySelectorAll('#sm-options .option-btn').forEach(b => b.disabled = true);
+      document.getElementById('storymap-next-btn').style.display = 'inline-flex';
+      document.getElementById('storymap-progress-fill').style.width = ((smState.idx + 1) / smFields.length * 100) + '%';
+    }
+  }
+}
+
+function storymapNext() {
+  smState.idx++;
+  if (smState.idx >= smFields.length) {
+    document.getElementById('storymap-question-area').style.display = 'none';
+    document.getElementById('storymap-story-text').style.display = 'none';
+    document.getElementById('storymap-feedback').style.display = 'none';
+    document.getElementById('storymap-next-btn').style.display = 'none';
+    document.querySelector('#screen-storymap .progress-container').style.display = 'none';
+    document.querySelector('#screen-storymap .first-then').style.display = 'none';
+    // Build summary
+    let summaryHtml = '<div style="font-weight:700;margin-bottom:12px;">Your Story Map:</div>';
+    smFields.forEach(f => {
+      const info = smLabels[f];
+      summaryHtml += `<p style="margin-bottom:8px;">${info.icon} <strong>${info.label}:</strong> ${escHtml(smState.answers[f] || '—')}</p>`;
+    });
+    document.getElementById('storymap-summary').innerHTML = summaryHtml;
+    document.getElementById('storymap-complete').style.display = 'block';
+  } else {
+    storymapRender();
+  }
+}
+
+function storymapHelp() {
+  const field = smFields[smState.idx];
+  const fb = document.getElementById('storymap-feedback');
+  fb.className = 'feedback incorrect show';
+  const hints = {
+    who: 'Look for names or characters in the story.',
+    where: 'Look for a place in the story.',
+    problem: 'What went wrong in the story?',
+    first: 'What happened at the beginning?',
+    then: 'What happened after the first event?',
+    solution: 'How was the problem fixed at the end?'
+  };
+  fb.textContent = `Hint: ${hints[field]}`;
+}
+
+// ========================================================
+// VISUALIZING STATION
+// ========================================================
+let visState = {};
+
+function visInit() {
+  visState = { idx: 0, attempts: 0, step: 'question' };
+  document.getElementById('vis-complete').style.display = 'none';
+  document.getElementById('vis-question-area').style.display = 'block';
+  document.getElementById('vis-next-btn').style.display = 'none';
+  document.querySelector('#screen-visualize .progress-container').style.display = 'block';
+  document.querySelector('#screen-visualize .first-then').style.display = 'flex';
+  visRender();
+}
+
+function visRender() {
+  const items = appData.visualize;
+  if (!items.length) { document.getElementById('vis-question-area').innerHTML = '<p>No visualizing items yet. Add some in the Teacher Panel.</p>'; return; }
+  const item = items[visState.idx];
+  const total = items.length;
+  document.getElementById('vis-progress-text').textContent = `Sentence ${visState.idx + 1} of ${total}`;
+  document.getElementById('vis-progress-fill').style.width = ((visState.idx) / total * 100) + '%';
+  document.getElementById('vis-feedback').className = 'feedback';
+  document.getElementById('vis-feedback').style.display = 'none';
+  document.getElementById('vis-next-btn').style.display = 'none';
+  visState.attempts = 0;
+
+  const allOptions = shuffle([item.correct, ...item.distractors]);
+
+  let exampleHtml = '';
+  if (visState.idx === 0) {
+    exampleHtml = `<div style="background:var(--bg-warm-gray);border:2px solid var(--border-light);border-radius:var(--radius);padding:16px;margin-bottom:20px;">
+      <p style="font-weight:700;font-size:16px;margin-bottom:6px;">EXAMPLE:</p>
+      <p style="font-size:18px;margin-bottom:4px;">Sentence: "A big yellow sun shines in the blue sky."</p>
+      <p style="font-size:18px;">I picture: <strong>A large yellow circle in a blue sky.</strong> That is visualizing!</p>
+    </div>`;
+  }
+
+  document.getElementById('vis-question-area').innerHTML = `
+    ${exampleHtml}
+    <div class="vis-sentence">${escHtml(item.sentence)}</div>
+    <div class="vis-prompts" style="margin-bottom:16px;">
+      <p style="font-weight:600;margin-bottom:8px;">Think about:</p>
+      ${(item.prompts || []).map(p => `<span class="prompt-tag">${escHtml(p)}</span>`).join(' ')}
+    </div>
+    <p style="font-weight:700;margin-bottom:12px;">${escHtml(item.question)}</p>
+    <div class="options-grid" id="vis-options">
+      ${allOptions.map((opt, i) =>
+        `<button class="option-btn" id="visopt-${i}" onclick="visSelect(${i},'${escHtml(opt).replace(/'/g, "\\'")}')">${escHtml(opt)}</button>`
+      ).join('')}
+    </div>
+  `;
+}
+
+function visSelect(i, selected) {
+  const item = appData.visualize[visState.idx];
+  const fb = document.getElementById('vis-feedback');
+  if (selected === item.correct) {
+    fb.className = 'feedback correct show';
+    fb.textContent = `\u2713 You pictured "${item.correct}." Great visualizing!`;
+    document.getElementById('visopt-' + i).classList.add('correct-reveal');
+    document.querySelectorAll('#vis-options .option-btn').forEach(b => b.disabled = true);
+    document.getElementById('vis-next-btn').style.display = 'inline-flex';
+    document.getElementById('vis-progress-fill').style.width = ((visState.idx + 1) / appData.visualize.length * 100) + '%';
+  } else {
+    visState.attempts++;
+    fb.className = 'feedback incorrect show';
+    fb.textContent = 'Read the sentence again. Use the thinking prompts to help you picture it.';
+    document.getElementById('visopt-' + i).classList.add('grayed');
+    if (visState.attempts >= 2) {
+      document.querySelectorAll('#vis-options .option-btn').forEach(b => {
+        if (b.textContent !== item.correct) b.classList.add('grayed');
+        else b.classList.add('correct-reveal');
+      });
+      fb.textContent = `The answer is: "${item.correct}."`;
+      document.querySelectorAll('#vis-options .option-btn').forEach(b => b.disabled = true);
+      document.getElementById('vis-next-btn').style.display = 'inline-flex';
+      document.getElementById('vis-progress-fill').style.width = ((visState.idx + 1) / appData.visualize.length * 100) + '%';
+    }
+  }
+}
+
+function visNext() {
+  visState.idx++;
+  if (visState.idx >= appData.visualize.length) {
+    document.getElementById('vis-question-area').style.display = 'none';
+    document.getElementById('vis-feedback').style.display = 'none';
+    document.getElementById('vis-next-btn').style.display = 'none';
+    document.querySelector('#screen-visualize .progress-container').style.display = 'none';
+    document.querySelector('#screen-visualize .first-then').style.display = 'none';
+    document.getElementById('vis-complete').style.display = 'block';
+  } else {
+    visRender();
+  }
+}
+
+function visHelp() {
+  const item = appData.visualize[visState.idx];
+  if (!item) return;
+  const fb = document.getElementById('vis-feedback');
+  fb.className = 'feedback incorrect show';
+  fb.textContent = 'Close your eyes. Read the sentence in your mind. What do you see? Then open your eyes and pick the best answer.';
+}
+
+// ========================================================
+// TEACHER PANEL
+// ========================================================
+function switchTeacherTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function populateTeacherPanel() {
+  // Vocab
+  renderVocabEditor();
+  renderClozeEditor();
+  renderPronounEditor();
+  renderVisEditor();
+  // Story map
+  const sd = appData.storymap;
+  document.getElementById('sm-story-text').value = sd.storyText || '';
+  document.getElementById('sm-who').value = sd.who || '';
+  document.getElementById('sm-who-dist').value = (sd.whoDist || []).join(', ');
+  document.getElementById('sm-where').value = sd.where || '';
+  document.getElementById('sm-where-dist').value = (sd.whereDist || []).join(', ');
+  document.getElementById('sm-problem').value = sd.problem || '';
+  document.getElementById('sm-problem-dist').value = (sd.problemDist || []).join(', ');
+  document.getElementById('sm-first').value = sd.first || '';
+  document.getElementById('sm-first-dist').value = (sd.firstDist || []).join(', ');
+  document.getElementById('sm-then').value = sd.then || '';
+  document.getElementById('sm-then-dist').value = (sd.thenDist || []).join(', ');
+  document.getElementById('sm-solution').value = sd.solution || '';
+  document.getElementById('sm-solution-dist').value = (sd.solutionDist || []).join(', ');
+}
+
+// --- Vocab Editor ---
+function renderVocabEditor() {
+  const container = document.getElementById('vocab-items-editor');
+  container.innerHTML = appData.vocab.map((item, i) => `
+    <div class="item-row">
+      <input placeholder="Word" value="${escHtml(item.word)}" id="ve-word-${i}">
+      <input placeholder="Definition" value="${escHtml(item.definition)}" id="ve-def-${i}">
+      <input placeholder="Image URL (optional)" value="${escHtml(item.imageUrl || '')}" id="ve-img-${i}">
+      <input placeholder="Distractors (comma-separated)" value="${escHtml((item.distractors||[]).join(', '))}" id="ve-dist-${i}">
+      <button class="btn btn-small" onclick="removeVocabItem(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+function addVocabItem() { appData.vocab.push({ word: '', definition: '', imageUrl: '', distractors: [] }); renderVocabEditor(); }
+function removeVocabItem(i) { appData.vocab.splice(i, 1); renderVocabEditor(); }
+function saveVocabItems() {
+  appData.vocab = appData.vocab.map((_, i) => ({
+    word: document.getElementById('ve-word-' + i)?.value || '',
+    definition: document.getElementById('ve-def-' + i)?.value || '',
+    imageUrl: document.getElementById('ve-img-' + i)?.value || '',
+    distractors: (document.getElementById('ve-dist-' + i)?.value || '').split(',').map(s => s.trim()).filter(Boolean)
+  })).filter(item => item.word.trim());
+  renderVocabEditor();
+  showSaveConfirm();
+}
+
+// --- Cloze Editor ---
+function renderClozeEditor() {
+  const container = document.getElementById('cloze-items-editor');
+  container.innerHTML = appData.cloze.map((item, i) => `
+    <div class="item-row">
+      <input placeholder="Sentence (use ___ for blank)" value="${escHtml(item.sentence)}" id="ce-sent-${i}" style="min-width:250px;">
+      <input placeholder="Correct answer" value="${escHtml(item.answer)}" id="ce-ans-${i}">
+      <input placeholder="Distractors (comma-separated)" value="${escHtml((item.distractors||[]).join(', '))}" id="ce-dist-${i}">
+      <input placeholder="Hint (optional)" value="${escHtml(item.hint || '')}" id="ce-hint-${i}">
+      <button class="btn btn-small" onclick="removeClozeItem(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+function addClozeItem() { appData.cloze.push({ sentence: '', answer: '', distractors: [], hint: '' }); renderClozeEditor(); }
+function removeClozeItem(i) { appData.cloze.splice(i, 1); renderClozeEditor(); }
+function saveClozeItems() {
+  appData.cloze = appData.cloze.map((_, i) => ({
+    sentence: document.getElementById('ce-sent-' + i)?.value || '',
+    answer: document.getElementById('ce-ans-' + i)?.value || '',
+    distractors: (document.getElementById('ce-dist-' + i)?.value || '').split(',').map(s => s.trim()).filter(Boolean),
+    hint: document.getElementById('ce-hint-' + i)?.value || ''
+  })).filter(item => item.sentence.trim());
+  renderClozeEditor();
+  showSaveConfirm();
+}
+
+// --- Pronoun Editor ---
+function renderPronounEditor() {
+  const container = document.getElementById('pronoun-items-editor');
+  container.innerHTML = appData.pronoun.map((item, i) => `
+    <div class="item-row">
+      <input placeholder="Passage (2-3 sentences)" value="${escHtml(item.passage)}" id="pe-pass-${i}" style="min-width:250px;">
+      <input placeholder="Pronoun to highlight" value="${escHtml(item.pronoun)}" id="pe-pro-${i}" style="max-width:120px;">
+      <input placeholder="Correct referent" value="${escHtml(item.correctReferent)}" id="pe-ref-${i}">
+      <input placeholder="Distractors (comma-separated)" value="${escHtml((item.distractors||[]).join(', '))}" id="pe-dist-${i}">
+      <button class="btn btn-small" onclick="removePronounItem(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+function addPronounItem() { appData.pronoun.push({ passage: '', pronoun: '', correctReferent: '', distractors: [] }); renderPronounEditor(); }
+function removePronounItem(i) { appData.pronoun.splice(i, 1); renderPronounEditor(); }
+function savePronounItems() {
+  appData.pronoun = appData.pronoun.map((_, i) => ({
+    passage: document.getElementById('pe-pass-' + i)?.value || '',
+    pronoun: document.getElementById('pe-pro-' + i)?.value || '',
+    correctReferent: document.getElementById('pe-ref-' + i)?.value || '',
+    distractors: (document.getElementById('pe-dist-' + i)?.value || '').split(',').map(s => s.trim()).filter(Boolean)
+  })).filter(item => item.passage.trim());
+  renderPronounEditor();
+  showSaveConfirm();
+}
+
+// --- Story Map Save ---
+function saveStorymapData() {
+  const parseDist = (id) => (document.getElementById(id)?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+  appData.storymap = {
+    storyText: document.getElementById('sm-story-text').value,
+    who: document.getElementById('sm-who').value,
+    whoDist: parseDist('sm-who-dist'),
+    where: document.getElementById('sm-where').value,
+    whereDist: parseDist('sm-where-dist'),
+    problem: document.getElementById('sm-problem').value,
+    problemDist: parseDist('sm-problem-dist'),
+    first: document.getElementById('sm-first').value,
+    firstDist: parseDist('sm-first-dist'),
+    then: document.getElementById('sm-then').value,
+    thenDist: parseDist('sm-then-dist'),
+    solution: document.getElementById('sm-solution').value,
+    solutionDist: parseDist('sm-solution-dist')
+  };
+  showSaveConfirm();
+}
+
+// --- Visualize Editor ---
+function renderVisEditor() {
+  const container = document.getElementById('vis-items-editor');
+  container.innerHTML = appData.visualize.map((item, i) => `
+    <div class="item-row">
+      <input placeholder="Sentence" value="${escHtml(item.sentence)}" id="vie-sent-${i}" style="min-width:250px;">
+      <input placeholder="Question (e.g., What do you picture?)" value="${escHtml(item.question)}" id="vie-q-${i}">
+      <input placeholder="Correct description" value="${escHtml(item.correct)}" id="vie-cor-${i}">
+      <input placeholder="Distractors (comma-separated)" value="${escHtml((item.distractors||[]).join(', '))}" id="vie-dist-${i}">
+      <input placeholder="Prompts (comma-separated, e.g., What color?, How big?)" value="${escHtml((item.prompts||[]).join(', '))}" id="vie-pro-${i}">
+      <button class="btn btn-small" onclick="removeVisItem(${i})">Remove</button>
+    </div>
+  `).join('');
+}
+function addVisItem() { appData.visualize.push({ sentence: '', question: 'What do you picture?', correct: '', distractors: [], prompts: [] }); renderVisEditor(); }
+function removeVisItem(i) { appData.visualize.splice(i, 1); renderVisEditor(); }
+function saveVisItems() {
+  appData.visualize = appData.visualize.map((_, i) => ({
+    sentence: document.getElementById('vie-sent-' + i)?.value || '',
+    question: document.getElementById('vie-q-' + i)?.value || 'What do you picture?',
+    correct: document.getElementById('vie-cor-' + i)?.value || '',
+    distractors: (document.getElementById('vie-dist-' + i)?.value || '').split(',').map(s => s.trim()).filter(Boolean),
+    prompts: (document.getElementById('vie-pro-' + i)?.value || '').split(',').map(s => s.trim()).filter(Boolean)
+  })).filter(item => item.sentence.trim());
+  renderVisEditor();
+  showSaveConfirm();
+}
+
+function showSaveConfirm() {
+  const msg = document.createElement('div');
+  msg.textContent = 'Changes saved.';
+  msg.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--correct-green);color:#fff;padding:12px 28px;border-radius:8px;font-size:18px;z-index:500;';
+  document.body.appendChild(msg);
+  setTimeout(() => msg.remove(), 2000);
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData() {
+  const json = JSON.stringify(appData, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'reading-activities-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.vocab) appData.vocab = data.vocab;
+      if (data.cloze) appData.cloze = data.cloze;
+      if (data.pronoun) appData.pronoun = data.pronoun;
+      if (data.storymap) appData.storymap = data.storymap;
+      if (data.visualize) appData.visualize = data.visualize;
+      populateTeacherPanel();
+      showSaveConfirm();
+    } catch(err) {
+      alert('Could not read the file. Make sure it is a valid JSON file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ===== INIT =====
+showScreen('hub');
+</script>
+</body>
+</html>
